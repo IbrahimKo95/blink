@@ -1,0 +1,19 @@
+From: Billetterie Exemple <billets@billetterie.example>
+To: alice@example.com
+Subject: Vos billets pour le concert du 20/12/2026
+Date: Sun, 13 Dec 2026 09:00:00 +0100
+Message-ID: <fixture-n12@billetterie.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+X-Blink-Expected: none
+
+Bonjour Alice,
+
+Voici vos billets.
+
+Billet n° 88213 - Porte B - Rang 12 - Place 34
+Billet n° 88214 - Porte B - Rang 12 - Place 35
+
+Ouverture des portes : 19h30. Présentez le QR code de chaque billet à l'entrée.
+Code de réservation : RES4821X (à conserver)

@@ -1,0 +1,22 @@
+From: Forge <noreply@forge.example>
+To: erin@example.com
+Subject: [Forge] Please verify your device
+Date: Sun, 13 Dec 2026 14:02:10 +0000
+Message-ID: <fixture-08@forge.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+X-Blink-Expected: 48203917
+
+Hey erin-dev!
+
+A sign in attempt requires further verification because we did not recognize your device.
+To complete the sign in, enter the verification code on the unrecognized device.
+
+Device: Firefox on Windows
+Verification code: 48203917
+
+If you did not attempt to sign in to your account, your password may be compromised.
+
+Thanks,
+The Forge Team

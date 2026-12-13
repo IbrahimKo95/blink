@@ -1,0 +1,19 @@
+From: Lumen <news@lumen.example>
+To: frank@example.com
+Subject: Your 2026 security report
+Date: Sun, 13 Dec 2026 12:00:00 +0000
+Message-ID: <fixture-n09@lumen.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+X-Blink-Expected: none
+
+Your 2026 security report
+
+This year, Lumen blocked 1,250,000 suspicious sign-in attempts and sent 3,400,000 verification codes.
+
+Since 2019, two-factor authentication has protected 98% of accounts.
+
+Turn on 2FA today in Settings > Security.
+
+© 2026 Lumen Inc., 123 Market St, San Francisco, CA 94105

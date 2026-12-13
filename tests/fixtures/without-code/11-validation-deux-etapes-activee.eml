@@ -1,0 +1,17 @@
+From: Forge <noreply@forge.example>
+To: erin@example.com
+Subject: [Forge] Two-factor authentication enabled
+Date: Sun, 13 Dec 2026 10:00:00 +0000
+Message-ID: <fixture-n11@forge.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+X-Blink-Expected: none
+
+Hey erin-dev!
+
+Two-factor authentication was enabled on your account on December 13, 2026 at 10:00 UTC.
+
+Store your recovery codes in a safe place. You can download them from Settings > Password and authentication.
+
+If you did not make this change, contact support immediately.

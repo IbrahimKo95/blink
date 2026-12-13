@@ -1,0 +1,20 @@
+From: Lumen <account@lumen.example>
+To: frank@example.com
+Subject: Your one-time passcode
+Date: Sun, 13 Dec 2026 07:59:00 +0000
+Message-ID: <fixture-15@lumen.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+X-Blink-Expected: 902317
+
+Hello Frank,
+
+Your one-time passcode is 902317
+
+For your security, never share this passcode with anyone. Lumen staff will never ask for it.
+
+Order history, invoices and your 2026 annual summary are available in your account.
+
+© 2026 Lumen Inc., 123 Market St, San Francisco, CA 94105
+You received this email because you have a Lumen account (ID 7781203).

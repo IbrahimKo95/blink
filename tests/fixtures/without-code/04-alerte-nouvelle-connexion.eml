@@ -1,0 +1,26 @@
+From: Nimbus <no-reply@accounts.nimbus.example>
+To: alice@example.com
+Subject: Alerte de sécurité : nouvelle connexion
+Date: Sun, 13 Dec 2026 17:00:00 +0100
+Message-ID: <fixture-n04@nimbus.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+X-Blink-Expected: none
+
+Nouvelle connexion à votre compte
+
+alice@example.com
+
+Nous avons détecté une nouvelle connexion à votre compte Nimbus depuis un appareil Windows.
+
+Date : 13/12/2026 à 20:53 (heure de Paris)
+Appareil : Windows 11, Chrome 141
+Lieu : Lyon, 69003, France
+Adresse IP : 203.0.113.42
+
+Si c'était vous, vous n'avez rien à faire.
+Sinon, sécurisez votre compte : https://nimbus.example/security?session=58201934
+
+Vous recevez cet e-mail pour vous informer de modifications importantes concernant la sécurité de votre compte.
+© 2026 Nimbus SAS, 8 rue de l'Exemple, 75011 Paris

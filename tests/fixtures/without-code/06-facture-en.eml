@@ -1,0 +1,22 @@
+From: Hosting Example <billing@hosting.example>
+To: carol@example.net
+Subject: Invoice #20481 is available
+Date: Sun, 13 Dec 2026 15:00:00 +0000
+Message-ID: <fixture-n06@hosting.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+X-Blink-Expected: none
+
+Hi Carol,
+
+Your invoice #20481 is now available.
+
+Amount due: $1,250.00
+Due date: 2026-12-31
+Payment method: card ending in 4821
+
+Log in to your dashboard to download the PDF.
+For security reasons, we never send invoices as attachments.
+
+Hosting Example LLC, 77 Example Blvd, Wilmington, DE 19801

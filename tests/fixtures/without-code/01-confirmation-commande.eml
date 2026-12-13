@@ -1,0 +1,27 @@
+From: Boutique Exemple <commandes@boutique.example>
+To: alice@example.com
+Subject: Confirmation de votre commande n° 40291837
+Date: Sun, 13 Dec 2026 20:00:00 +0100
+Message-ID: <fixture-n01@boutique.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+X-Blink-Expected: none
+
+Bonjour Alice,
+
+Merci pour votre commande !
+
+Commande n° 40291837
+Date : 13/12/2026
+Article : Casque audio sans fil (réf. 558213)
+Quantité : 1
+Total : 89,99 €
+
+Adresse de livraison :
+Alice Exemple
+8 rue des Lilas
+75011 Paris
+
+Vous recevrez un e-mail avec votre numéro de suivi dès l'expédition.
+Connectez-vous à votre espace client pour suivre votre commande.

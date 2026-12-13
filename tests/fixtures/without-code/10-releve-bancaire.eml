@@ -1,0 +1,19 @@
+From: "Banque Exemple" <info@banque.example>
+To: alice@example.com
+Subject: Votre relevé de compte est disponible
+Date: Sun, 13 Dec 2026 11:00:00 +0100
+Message-ID: <fixture-n10@banque.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+X-Blink-Expected: none
+
+Bonjour Alice,
+
+Le relevé de votre compte se terminant par 4821 pour novembre 2026 est disponible.
+
+Solde au 30/11/2026 : 1520,30 €
+
+Connectez-vous à votre espace pour le consulter. Pour votre sécurité, vérifiez toujours l'adresse du site avant de saisir vos codes.
+
+Banque Exemple - SA au capital de 1 000 000 € - RCS Paris 123 456 789

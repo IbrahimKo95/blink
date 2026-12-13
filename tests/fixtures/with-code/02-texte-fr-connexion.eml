@@ -1,0 +1,18 @@
+From: "Banque Exemple" <securite@banque.example>
+To: alice@example.com
+Subject: Votre code de connexion
+Date: Sun, 13 Dec 2026 20:42:00 +0100
+Message-ID: <fixture-02@banque.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+X-Blink-Expected: 739104
+
+Bonjour Alice,
+
+Votre code de connexion : 739104
+
+Ce code est valable 5 minutes. Ne le communiquez jamais, même à un conseiller.
+
+Pour toute question, appelez le 09 69 00 00 00 (service gratuit + prix d'un appel).
+Banque Exemple - SA au capital de 1 000 000 € - RCS Paris 123 456 789

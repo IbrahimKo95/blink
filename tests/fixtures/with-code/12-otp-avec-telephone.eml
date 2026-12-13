@@ -1,0 +1,17 @@
+From: Assurance Exemple <otp@assurance.example>
+To: alice@example.com
+Subject: Votre mot de passe à usage unique
+Date: Sun, 13 Dec 2026 10:00:00 +0100
+Message-ID: <fixture-12@assurance.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+X-Blink-Expected: 019284
+
+Madame, Monsieur,
+
+Votre mot de passe à usage unique (OTP) : 019284. Il expire dans 10 minutes.
+
+Besoin d'aide ? Appelez le 01 23 45 67 89 du lundi au vendredi, de 9h à 18h.
+
+Assurance Exemple - 12 avenue de l'Exemple, 69003 Lyon

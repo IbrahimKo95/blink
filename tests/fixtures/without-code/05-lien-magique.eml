@@ -1,0 +1,17 @@
+From: Tempo <no-reply@tempo.example>
+To: bob@example.org
+Subject: Your sign-in link
+Date: Sun, 13 Dec 2026 16:00:00 +0000
+Message-ID: <fixture-n05@tempo.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+X-Blink-Expected: none
+
+Hi Bob,
+
+Click the link below to sign in to Tempo. The link expires in 15 minutes.
+
+https://tempo.example/login/verify?token=Q7XK2PM9&code=482913
+
+If you didn't request this, you can ignore this email.

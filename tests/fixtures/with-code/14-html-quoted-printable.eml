@@ -1,0 +1,23 @@
+From: =?UTF-8?Q?Cr=C3=A9dit_Exemple?= <alertes@credit.example>
+To: alice@example.com
+Subject: =?UTF-8?Q?Finalisez_votre_connexion_=C3=A0_l'espace_client?=
+Date: Sun, 13 Dec 2026 08:45:00 +0100
+Message-ID: <fixture-14@credit.example>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+X-Blink-Expected: 746103
+
+<html><body style=3D"font-family:Arial,sans-serif">
+<div class=3D"preheader" style=3D"display:none">Un nouvel appareil souhaite =
+acc=C3=A9der =C3=A0 votre espace</div>
+<h2>Bonjour,</h2>
+<p>Pour finaliser votre connexion, saisissez le code suivant&nbsp;:</p>
+<p style=3D"font-size:32px;font-weight:bold;letter-spacing:6px">746&nbsp;103=
+</p>
+<p>Ce code est valable 3&nbsp;minutes.</p>
+<p style=3D"font-size:11px;color:#777">Cr=C3=A9dit Exemple, soci=C3=A9t=C3=
+=A9 anonyme au capital de 2&nbsp;500&nbsp;000&nbsp;=E2=82=AC. Si=C3=A8ge so=
+cial : 4 boulevard de l'Exemple, 33000 Bordeaux. T=C3=A9l=C3=A9phone : 05 5=
+6 00 00 00.</p>
+</body></html>

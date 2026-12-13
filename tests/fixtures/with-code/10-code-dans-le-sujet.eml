@@ -1,0 +1,15 @@
+From: Tempo <no-reply@tempo.example>
+To: bob@example.org
+Subject: 530812 is your Tempo login code
+Date: Sun, 13 Dec 2026 12:00:00 +0000
+Message-ID: <fixture-10@tempo.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+X-Blink-Expected: 530812
+
+Hi Bob,
+
+Enter the code from the subject line in the Tempo app to finish logging in.
+
+Didn't ask for this? You can safely ignore this email.

@@ -1,0 +1,18 @@
+From: Gadget Store <deals@gadget.example>
+To: grace@example.com
+Subject: Last chance: 25% off ends tonight
+Date: Sun, 13 Dec 2026 08:00:00 +0000
+Message-ID: <fixture-n13@gadget.example>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 7bit
+X-Blink-Expected: none
+
+<html><body>
+<h1>Last chance!</h1>
+<p>Use code <b>SPRING25</b> at checkout for 25% off your next order.</p>
+<p>Your code:</p>
+<p style="font-size:30px"><b>SPRING25</b></p>
+<p>Sign in to see your personalized deals.</p>
+<p>Gadget Store, 90 Example Rd, Seattle, WA 98101</p>
+</body></html>

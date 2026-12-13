@@ -1,0 +1,24 @@
+From: Colis Exemple <suivi@colis.example>
+To: alice@example.com
+Subject: Votre colis est en route
+Date: Sun, 13 Dec 2026 18:00:00 +0100
+Message-ID: <fixture-n03@colis.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+X-Blink-Expected: none
+
+Bonjour,
+
+Votre colis a été expédié.
+
+Numéro de suivi : 6A28419305712
+Code de suivi : 4829
+Livraison prévue le 15/12/2026 entre 8h et 13h.
+
+Point relais :
+Tabac de la Gare
+12 avenue Jean Jaurès
+69007 Lyon
+
+Une question ? Appelez le 04 72 00 00 00.

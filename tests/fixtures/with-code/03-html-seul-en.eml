@@ -1,0 +1,23 @@
+From: Orbit <security@orbit.example>
+To: bob@example.org
+Subject: Verify your email address
+Date: Sun, 13 Dec 2026 19:05:33 +0000
+Message-ID: <fixture-03@orbit.example>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+X-Blink-Expected: 264918
+
+<!DOCTYPE html>
+<html><head><style>.code{font-size:32px;letter-spacing:4px;color:#1a1a2e}</style></head>
+<body>
+<table width="100%" cellpadding="0" cellspacing="0">
+  <tr><td><img src="https://orbit.example/logo.png" alt="Orbit"></td></tr>
+  <tr><td><h1>Verify your email</h1></td></tr>
+  <tr><td>Your verification code is</td></tr>
+  <tr><td class="code"><strong>264918</strong></td></tr>
+  <tr><td>This code expires in 10 minutes. If you didn't request it, you can ignore this email.</td></tr>
+  <tr><td style="color:#888">Orbit Inc. · 500 Example Ave, Suite 200 · Austin, TX 78701</td></tr>
+  <tr><td><a href="https://orbit.example/unsubscribe?u=99812734">Unsubscribe</a></td></tr>
+</table>
+</body></html>

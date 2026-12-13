@@ -1,0 +1,17 @@
+From: Kiosk <auth@kiosk.example>
+To: grace@example.com
+Subject: Sign in to Kiosk
+Date: Sun, 13 Dec 2026 06:00:00 +0000
+Message-ID: <fixture-16@kiosk.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+X-Blink-Expected: K7P2QX
+
+Hi Grace,
+
+Your sign-in code: K7P2QX
+
+It expires in 15 minutes. If this wasn't you, reset your password.
+
+Kiosk Ltd, Unit 4, Example Park, London SW1A 1AA

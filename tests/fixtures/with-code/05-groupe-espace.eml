@@ -1,0 +1,19 @@
+From: Pixo <security@mail.pixo.example>
+To: alice@example.com
+Subject: Confirmez votre identité
+Date: Sun, 13 Dec 2026 17:30:00 +0100
+Message-ID: <fixture-05@pixo.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+X-Blink-Expected: 381274
+
+Bonjour alice_photos,
+
+Quelqu'un a essayé de se connecter à votre compte. Si c'est vous, utilisez ce code pour confirmer votre identité :
+
+381 274
+
+Si ce n'est pas vous, sécurisez votre compte en changeant votre mot de passe.
+
+Pixo, 1 Example Way, Menlo Park, CA 94025

@@ -1,0 +1,11 @@
+From: Relay <no-reply@relay.example>
+To: alice@example.com
+Subject: Relay
+Date: Sun, 13 Dec 2026 04:00:00 +0100
+Message-ID: <fixture-18@relay.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+X-Blink-Expected: 112358
+
+112358 est votre code Relay. Ne le partagez avec personne.

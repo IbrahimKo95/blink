@@ -1,0 +1,22 @@
+From: Nimbus <no-reply@accounts.nimbus.example>
+To: alice@example.com
+Subject: G-583920 est votre code de validation Nimbus
+Date: Sun, 13 Dec 2026 20:41:12 +0100
+Message-ID: <fixture-01@nimbus.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+X-Blink-Expected: 583920
+
+Bonjour,
+
+Nous avons reçu une demande d'accès à votre compte Nimbus alice@example.com.
+
+Votre code de validation est :
+
+G-583920
+
+Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
+
+L'équipe Nimbus
+© 2026 Nimbus SAS, 8 rue de l'Exemple, 75011 Paris
