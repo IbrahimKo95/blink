@@ -6,6 +6,10 @@ import { configPath, loadConfig } from './config.js';
 import { detectInMessage, parseMessage } from './detect/message.js';
 import { describeError, log } from './log.js';
 import { promptHidden } from './prompt.js';
+import { createClipboard } from './output/clipboard.js';
+import { createDelivery } from './output/deliver.js';
+import { notify } from './output/notify.js';
+import { missingLinuxDependencies } from './output/platform.js';
 import { createMailHandler } from './pipeline.js';
 import { keyringStore } from './secrets.js';
 import { GmailImap } from './sources/GmailImap.js';
@@ -101,7 +105,12 @@ async function cmdStart(): Promise<number> {
     return 1;
   }
 
-  const handler = createMailHandler(async () => {});
+  for (const pkg of missingLinuxDependencies()) {
+    log.warn(`paquet manquant : ${pkg} (sudo pacman -S ${pkg})`);
+  }
+  const clipboard = createClipboard();
+  const handler = createMailHandler(createDelivery(config, clipboard, notify));
+  onExit(() => clipboard.clearNow());
   const source = new GmailImap(account.email, password);
   log.info(`${account.email} : connexion…`);
   await source.watch(handler);
@@ -131,6 +140,19 @@ async function verifyAccount(email: string, password: string): Promise<void> {
     }
     throw error;
   }
+}
+
+/** Ctrl+C : efface les codes encore dans le presse-papiers avant de quitter. */
+function onExit(cleanup: () => Promise<void>): void {
+  let exiting = false;
+  const handler = (): void => {
+    if (exiting) return;
+    exiting = true;
+    log.info('arrêt');
+    void cleanup().finally(() => process.exit(0));
+  };
+  process.on('SIGINT', handler);
+  process.on('SIGTERM', handler);
 }
 
 function requireArg(args: string[], usage: string): string {
