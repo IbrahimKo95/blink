@@ -13,8 +13,9 @@ export function promptHidden(question: string): Promise<string> {
       const rl = createInterface({ input: stdin });
       stdout.write(question);
       rl.once('line', (line) => {
-        rl.close();
+        // resolve avant close : close() émet 'close' immédiatement.
         resolve(line);
+        rl.close();
       });
       rl.once('close', () => resolve(''));
     });

@@ -2,11 +2,13 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { addAccount, listAccounts, removeAccount } from './accounts.js';
-import { configPath } from './config.js';
+import { configPath, loadConfig } from './config.js';
 import { detectInMessage, parseMessage } from './detect/message.js';
 import { describeError, log } from './log.js';
 import { promptHidden } from './prompt.js';
+import { createMailHandler } from './pipeline.js';
 import { keyringStore } from './secrets.js';
+import { GmailImap } from './sources/GmailImap.js';
 
 const USAGE = `Blink : copie les codes de vérification reçus par mail.
 
@@ -87,7 +89,23 @@ function cmdRemove(email: string): number {
 }
 
 async function cmdStart(): Promise<number> {
-  process.stderr.write('La surveillance arrive à l’étape 3.\n');
+  const config = loadConfig();
+  const account = config.accounts[0];
+  if (!account) {
+    process.stderr.write('Aucun compte. Ajoute-en un avec : blink add <email>\n');
+    return 1;
+  }
+  const password = keyringStore.get(account.email);
+  if (!password) {
+    process.stderr.write(`Mot de passe absent du trousseau pour ${account.email} : relance blink add.\n`);
+    return 1;
+  }
+
+  const handler = createMailHandler(async () => {});
+  const source = new GmailImap(account.email, password);
+  log.info(`${account.email} : connexion…`);
+  await source.watch(handler);
+  log.warn(`${account.email} : connexion fermée`);
   return 1;
 }
 
@@ -102,8 +120,17 @@ async function cmdTest(file: string): Promise<number> {
   return 0;
 }
 
-async function verifyAccount(_email: string, _password: string): Promise<void> {
-  // Remplacé à l'étape 3 par un vrai test de connexion IMAP.
+async function verifyAccount(email: string, password: string): Promise<void> {
+  try {
+    await GmailImap.verify(email, password);
+  } catch (error) {
+    if (describeError(error) === 'authentification refusée') {
+      throw new UsageError(
+        'Gmail refuse la connexion. Vérifie le mot de passe d’application (pas ton mot de passe Google) et que la validation en deux étapes est active.',
+      );
+    }
+    throw error;
+  }
 }
 
 function requireArg(args: string[], usage: string): string {
