@@ -3,9 +3,10 @@
 Quand un mail contenant un code de vérification arrive, le code est dans le
 presse-papiers en quelques secondes, sans ouvrir Gmail.
 
-Outil personnel en ligne de commande, qui tourne en local : pas de serveur, pas
-de service payant, aucun appel réseau autre que vers `imap.gmail.com`.
-Windows et Arch Linux (Hyprland, Wayland).
+Outil personnel écrit en Rust, qui tourne en local : pas de serveur, pas de
+service payant, aucun appel réseau autre que vers `imap.gmail.com`.
+Windows et Arch Linux (Hyprland, Wayland). Un exécutable de 4 Mo, environ 15 Mo
+de mémoire pour surveiller deux comptes.
 
 ```text
 [20:53:12] surveillance de 2 compte(s), Ctrl+C pour arrêter
@@ -30,8 +31,9 @@ Windows et Arch Linux (Hyprland, Wayland).
   ouverte en lecture seule).
 - Reconnexion automatique après une coupure réseau ou une mise en veille.
 
-Hors V1 : interface graphique, Outlook, liens de connexion (magic links),
-remplissage automatique dans le navigateur, mails classés en spam.
+Non pris en charge : Outlook, liens de connexion (magic links), remplissage
+automatique dans le navigateur, mails classés en spam. L'icône et la fenêtre de
+paramètres arrivent (voir [CDC.md](CDC.md)).
 
 ## 1. Créer un mot de passe d'application Gmail
 
@@ -52,37 +54,37 @@ Pour révoquer l'accès de Blink, supprime le mot de passe sur la même page.
 
 ## 2. Installer
 
-Il faut [Node.js](https://nodejs.org) 24 LTS ou plus récent, et git.
+Il faut [Rust](https://rustup.rs) (stable) et git.
 
 ### Windows
+
+Rust a besoin des outils de compilation C++ de Visual Studio (« Build Tools »,
+charge de travail « Développement Desktop en C++ »), proposés par `rustup`.
 
 ```powershell
 git clone https://github.com/IbrahimKo95/blink.git
 cd blink
-npm ci
-npm run build
-npm link
+cargo install --path crates/blink-cli --locked
 ```
 
-`npm link` rend la commande `blink` disponible partout.
+La commande `blink` est installée dans `%USERPROFILE%\.cargo\bin`.
 
 ### Arch Linux (Hyprland)
 
 ```bash
-sudo pacman -S nodejs npm git wl-clipboard libnotify gnome-keyring
+sudo pacman -S rust git gnome-keyring
 git clone https://github.com/IbrahimKo95/blink.git
 cd blink
-npm ci
-npm run build
-sudo npm link
+cargo install --path crates/blink-cli --locked
 ```
 
-- `wl-clipboard` : presse-papiers Wayland. `libnotify` : `notify-send`, qui a
-  besoin d'un démon de notifications (mako, dunst, swaync…).
-- Le mot de passe est rangé via **Secret Service** : `gnome-keyring` ou
-  KeePassXC (intégration Secret Service activée). Sans Secret Service, le
-  trousseau du noyau est utilisé et le mot de passe est perdu au redémarrage.
-- `blink start` signale au lancement si `wl-clipboard` ou `libnotify` manquent.
+- Les mots de passe sont rangés via **Secret Service** : `gnome-keyring` ou
+  KeePassXC (intégration Secret Service activée). Sans lui, `blink add` échoue
+  avec un message explicite.
+- Les notifications demandent un démon (mako, dunst, swaync…) ; `blink start`
+  prévient s'il n'y en a pas. Le presse-papiers Wayland est géré directement,
+  sans `wl-clipboard`.
+- `~/.cargo/bin` doit être dans le `PATH`.
 
 ## 3. Utiliser
 
@@ -98,8 +100,8 @@ blink test <fichier.eml>   Affiche le code détecté dans un mail enregistré
 blink add alice@gmail.com
 ```
 
-Le mot de passe d'application est demandé sans être affiché (les espaces sont
-acceptés). Blink teste la connexion avant d'enregistrer quoi que ce soit. Ajoute
+Le mot de passe d'application est demandé sans être affiché (rien ne s'écrit
+pendant la saisie, c'est normal ; les espaces sont acceptés). Blink teste la connexion avant d'enregistrer quoi que ce soit. Ajoute
 autant de comptes que tu veux, puis :
 
 ```powershell
@@ -107,7 +109,8 @@ blink start
 ```
 
 Au démarrage et à chaque reconnexion, seuls les mails de moins de 5 minutes sont
-traités, et un mail n'est jamais traité deux fois.
+traités, et un mail n'est jamais traité deux fois. Une seule instance de Blink
+tourne à la fois.
 
 ### Configuration
 
@@ -135,12 +138,11 @@ contenu de mail.
 
 ### Windows : tâche planifiée à l'ouverture de session
 
-Dans PowerShell, depuis le dossier `blink` :
+Dans PowerShell :
 
 ```powershell
-$node = (Get-Command node).Source
-$cli = Join-Path (Get-Location) 'dist\cli.js'
-$action = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument "--headless `"$node`" `"$cli`" start"
+$blink = (Get-Command blink).Source
+$action = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument "--headless `"$blink`" start"
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
 Register-ScheduledTask -TaskName 'Blink' -Action $action -Trigger $trigger -Settings $settings -Description 'Copie les codes de vérification reçus par mail'
@@ -182,7 +184,7 @@ After=graphical-session.target
 PartOf=graphical-session.target
 
 [Service]
-ExecStart=/usr/bin/env blink start
+ExecStart=%h/.cargo/bin/blink start
 Restart=on-failure
 RestartSec=10
 
@@ -216,33 +218,32 @@ Tu peux les désactiver dans **Paramètres > Système > Presse-papiers**.
 ## Développement
 
 ```powershell
-npm test
+cargo test --workspace
 ```
 
 ```powershell
-npm run typecheck
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+Score et temps de détection de chaque mail de test :
+
+```powershell
+cargo test -p blink-core --release --test scores -- --ignored --nocapture
 ```
 
 ```text
-src/
-  cli.ts              commandes
-  config.ts           comptes et options
-  secrets.ts          trousseau
-  accounts.ts         ajout, liste, suppression de comptes
-  pipeline.ts         mail reçu → code (anti-doublon)
-  supervisor.ts       reconnexion, sortie de veille
-  state.ts            dernière position par compte
-  sources/
-    MailSource.ts     interface commune (Gmail maintenant, Outlook en V3)
-    GmailImap.ts
-  detect/
-    extractCode.ts    fonction pure (sujet, texte) => { code, score } | null
-    message.ts        lecture du mail (texte, HTML converti)
-  output/
-    clipboard.ts
-    notify.ts
+crates/
+  blink-core/           bibliothèque, sans interface
+    detect/             extract_code (fonction pure), message (lecture des mails)
+    config.rs           comptes et options
+    secrets.rs          trousseau
+    state.rs            dernier UID par compte
+    sources/            trait MailSource, gmail_imap.rs
+    output/             presse-papiers, notifications
+    engine.rs           supervision des comptes, états, pause, derniers codes
+  blink-cli/            binaire `blink`
 tests/
-  fixtures/           mails .eml anonymisés (avec et sans code)
+  fixtures/             mails .eml anonymisés (avec et sans code)
 ```
 
 La détection et la sortie ne dépendent jamais du fournisseur de mail.
