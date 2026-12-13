@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+# Mails réels : ne jamais les committer (seuls les mails anonymisés de tests/fixtures/ le sont)
+*.eml
+!tests/fixtures/**/*.eml
