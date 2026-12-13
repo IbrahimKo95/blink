@@ -1,5 +1,6 @@
 import { hasAccount, loadConfig, normalizeEmail, saveConfig, withAccount, withoutAccount } from './config.js';
 import { normalizeAppPassword, type SecretStore } from './secrets.js';
+import { forgetCursor } from './state.js';
 
 export interface AccountDeps {
   secrets: SecretStore;
@@ -39,6 +40,7 @@ export function removeAccount(email: string, deps: Pick<AccountDeps, 'secrets'>)
   const removedFromConfig = hasAccount(config, address);
   if (removedFromConfig) saveConfig(withoutAccount(config, address));
   const removedSecret = deps.secrets.delete(address);
+  forgetCursor(address);
   return { removedFromConfig, removedSecret };
 }
 

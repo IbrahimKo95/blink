@@ -12,6 +12,8 @@ import { notify } from './output/notify.js';
 import { missingLinuxDependencies } from './output/platform.js';
 import { createMailHandler } from './pipeline.js';
 import { keyringStore } from './secrets.js';
+import { loadState, saveCursor } from './state.js';
+import { AccountSupervisor, watchForWake } from './supervisor.js';
 import { GmailImap } from './sources/GmailImap.js';
 
 const USAGE = `Blink : copie les codes de vérification reçus par mail.
@@ -94,28 +96,59 @@ function cmdRemove(email: string): number {
 
 async function cmdStart(): Promise<number> {
   const config = loadConfig();
-  const account = config.accounts[0];
-  if (!account) {
+  if (config.accounts.length === 0) {
     process.stderr.write('Aucun compte. Ajoute-en un avec : blink add <email>\n');
-    return 1;
-  }
-  const password = keyringStore.get(account.email);
-  if (!password) {
-    process.stderr.write(`Mot de passe absent du trousseau pour ${account.email} : relance blink add.\n`);
     return 1;
   }
 
   for (const pkg of missingLinuxDependencies()) {
     log.warn(`paquet manquant : ${pkg} (sudo pacman -S ${pkg})`);
   }
+
   const clipboard = createClipboard();
   const handler = createMailHandler(createDelivery(config, clipboard, notify));
-  onExit(() => clipboard.clearNow());
-  const source = new GmailImap(account.email, password);
-  log.info(`${account.email} : connexion…`);
-  await source.watch(handler);
-  log.warn(`${account.email} : connexion fermée`);
-  return 1;
+  const state = loadState();
+
+  const supervisors: AccountSupervisor[] = [];
+  for (const { email } of config.accounts) {
+    let password: string | null = null;
+    try {
+      password = keyringStore.get(email);
+    } catch {
+      log.error(`${email} : trousseau illisible (verrouillé ?)`);
+    }
+    if (!password) {
+      // Un compte sans mot de passe n'empêche pas les autres de tourner.
+      log.error(`${email} : mot de passe absent du trousseau, compte ignoré (blink add ${email})`);
+      continue;
+    }
+    const source = new GmailImap(email, password, {
+      cursor: state[email],
+      onCursor: (cursor) => {
+        try {
+          saveCursor(email, cursor);
+        } catch {
+          log.warn(`${email} : position non sauvegardée`);
+        }
+      },
+    });
+    supervisors.push(new AccountSupervisor(source, handler));
+  }
+  if (supervisors.length === 0) return 1;
+
+  const stopWakeWatch = watchForWake(() => {
+    log.info('sortie de veille : reconnexion');
+    for (const supervisor of supervisors) supervisor.reconnectNow();
+  });
+  onExit(async () => {
+    stopWakeWatch();
+    for (const supervisor of supervisors) supervisor.stop();
+    await clipboard.clearNow();
+  });
+
+  log.info(`surveillance de ${supervisors.length} compte(s), Ctrl+C pour arrêter`);
+  await Promise.all(supervisors.map((supervisor) => supervisor.run()));
+  return 0;
 }
 
 async function cmdTest(file: string): Promise<number> {
