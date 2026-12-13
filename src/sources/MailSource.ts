@@ -21,9 +21,9 @@ export interface MailSource {
    * Se connecte, traite les mails reçus depuis moins de `recentWindowMs`, puis
    * surveille les nouveaux mails. La promesse se résout quand la connexion se
    * ferme (coupure réseau, veille, `disconnect()`) et se rejette si la
-   * connexion échoue.
+   * connexion échoue. `onReady` est appelé une fois la boîte ouverte.
    */
-  watch(onMail: MailHandler): Promise<void>;
+  watch(onMail: MailHandler, onReady?: () => void): Promise<void>;
   /** Ferme la connexion en cours ; `watch` se termine. */
   disconnect(): void;
 }

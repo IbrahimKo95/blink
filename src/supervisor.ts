@@ -53,7 +53,9 @@ export class AccountSupervisor {
       let authFailed = false;
       try {
         log.info(`${this.account} : connexion…`);
-        await this.#source.watch(this.#handler);
+        await this.#source.watch(this.#handler, () => {
+          log.info(`${this.account} : connecté, en attente de mails`);
+        });
         if (this.#stopped) break;
         log.warn(`${this.account} : connexion perdue`);
         failures = this.#now() - startedAt >= this.#stableAfter ? 0 : failures + 1;

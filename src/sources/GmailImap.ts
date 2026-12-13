@@ -54,7 +54,7 @@ export class GmailImap implements MailSource {
     await client.connect();
   }
 
-  async watch(onMail: MailHandler): Promise<void> {
+  async watch(onMail: MailHandler, onReady?: () => void): Promise<void> {
     const create = this.#options.createClient ?? ((o) => new ImapFlow(o));
     const client = create({
       ...connectionOptions(this.account, this.#password),
@@ -81,6 +81,7 @@ export class GmailImap implements MailSource {
         this.#enqueue(() => this.#fetchNew(client, onMail));
       });
       this.#enqueue(() => this.#fetchNew(client, onMail));
+      onReady?.();
     } catch (error) {
       client.close();
       this.#client = null;
