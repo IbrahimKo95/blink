@@ -8,3 +8,4 @@ coverage/
 *.eml
 !tests/fixtures/**/*.eml
 target/
+crates/blink-app/gen/

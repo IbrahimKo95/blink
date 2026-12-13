@@ -6,6 +6,7 @@ pub mod config;
 pub mod detect;
 pub mod engine;
 pub mod error;
+pub mod icon;
 pub mod instance;
 pub mod log;
 pub mod output;

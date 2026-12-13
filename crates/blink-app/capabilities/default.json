@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Fenêtres de Blink : écouter les changements d'état.",
+  "windows": ["settings", "history"],
+  "permissions": ["core:event:default"]
+}

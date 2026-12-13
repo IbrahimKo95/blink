@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blink : paramètres</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="settings.js"></script>
+  </head>
+  <body>
+    <h1>Paramètres</h1>
+    <div class="banner" id="paused" hidden>Surveillance en pause. Reprends-la depuis le menu de l'icône.</div>
+
+    <h2>Comptes</h2>
+    <div class="card" id="accounts"></div>
+
+    <h2 id="form-title">Ajouter un compte Gmail</h2>
+    <div class="card">
+      <form id="add-form" autocomplete="off">
+        <label>
+          Adresse
+          <input type="email" id="email" required placeholder="toi@gmail.com" />
+        </label>
+        <label>
+          Mot de passe d'application
+          <input type="password" id="password" required placeholder="abcd efgh ijkl mnop" />
+        </label>
+        <p class="hint">
+          Un mot de passe de 16 lettres créé pour Blink, pas ton mot de passe Google.
+          <button type="button" class="link" id="app-passwords">En créer un</button>
+        </p>
+        <div class="toggle">
+          <span class="message" id="form-message" role="status"></span>
+          <button type="submit" class="primary" id="submit">Tester et ajouter</button>
+        </div>
+      </form>
+    </div>
+
+    <h2>Options</h2>
+    <div class="card">
+      <div class="row toggle">
+        <label for="auto-copy" class="grow">Copier le code automatiquement<span class="hint">Sinon, notification seule</span></label>
+        <input type="checkbox" id="auto-copy" />
+      </div>
+      <div class="row toggle">
+        <label for="clear-after" class="grow">Vider le presse-papiers après</label>
+        <select id="clear-after">
+          <option value="30">30 secondes</option>
+          <option value="60">1 minute</option>
+          <option value="120">2 minutes</option>
+          <option value="300">5 minutes</option>
+          <option value="0">Jamais</option>
+        </select>
+      </div>
+      <div class="row toggle">
+        <label for="autostart" class="grow">Lancer Blink à l'ouverture de session</label>
+        <input type="checkbox" id="autostart" />
+      </div>
+    </div>
+    <p class="message" id="options-message" role="status"></p>
+  </body>
+</html>

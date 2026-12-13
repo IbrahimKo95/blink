@@ -1,0 +1,52 @@
+# Paquet Arch de Blink, construit depuis le dépôt :
+#   cd packaging/arch && makepkg -si
+pkgname=blink-codes-git
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Copie dans le presse-papiers les codes de vérification reçus par mail"
+arch=('x86_64')
+url="https://github.com/IbrahimKo95/blink"
+license=('custom')
+depends=('webkit2gtk-4.1' 'gtk3' 'libayatana-appindicator' 'dbus')
+optdepends=('gnome-keyring: rangement des mots de passe (ou KeePassXC)'
+            'mako: notifications (ou dunst, swaync)')
+makedepends=('cargo' 'git')
+provides=('blink-codes')
+conflicts=('blink-codes')
+source=("blink::git+${url}.git")
+sha256sums=('SKIP')
+options=('!lto' '!debug')
+
+pkgver() {
+  cd blink
+  printf "0.2.0.r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+prepare() {
+  cd blink
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd blink
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release -p blink -p blink-app
+}
+
+check() {
+  cd blink
+  export RUSTUP_TOOLCHAIN=stable
+  cargo test --frozen --release -p blink-core
+}
+
+package() {
+  cd blink
+  install -Dm755 target/release/blink "$pkgdir/usr/bin/blink"
+  install -Dm755 target/release/blink-app "$pkgdir/usr/bin/blink-app"
+  install -Dm644 packaging/arch/blink.desktop "$pkgdir/usr/share/applications/blink.desktop"
+  install -Dm644 crates/blink-app/icons/icon.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/blink.png"
+  install -Dm644 crates/blink-app/icons/128x128.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/blink.png"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

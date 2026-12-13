@@ -36,3 +36,13 @@ pub fn notification_daemon_available() -> bool {
 pub fn notification_daemon_available() -> bool {
     true
 }
+
+/// Notification de texte simple (messages de l'application).
+pub fn notify_text(title: &str, body: &str) -> bool {
+    notify_rust::Notification::new()
+        .appname("Blink")
+        .summary(title)
+        .body(body)
+        .show()
+        .is_ok()
+}

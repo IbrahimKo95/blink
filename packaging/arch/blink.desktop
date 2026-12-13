@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Blink
+Comment=Copie les codes de vérification reçus par mail
+Exec=blink-app
+Icon=blink
+Terminal=false
+Categories=Utility;
+StartupNotify=false

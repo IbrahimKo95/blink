@@ -30,3 +30,4 @@ zbus-secret-service-keyring-store = "1.0.1"
 
 [dev-dependencies]
 arboard = "3.7.0"
+png = "0.18.1"

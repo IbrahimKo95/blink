@@ -32,3 +32,13 @@ pub fn warn(message: impl AsRef<str>) {
 pub fn error(message: impl AsRef<str>) {
     write("erreur : ", message.as_ref());
 }
+
+/// Heure locale formatée (`%H:%M`…) pour un instant en secondes depuis 1970.
+pub fn local_time(secs: i64, format: &str) -> String {
+    use chrono::TimeZone;
+    chrono::Local
+        .timestamp_opt(secs, 0)
+        .single()
+        .map(|t| t.format(format).to_string())
+        .unwrap_or_default()
+}
