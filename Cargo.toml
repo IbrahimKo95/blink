@@ -1,0 +1,16 @@
+[workspace]
+resolver = "3"
+members = ["crates/blink-core", "crates/blink-cli"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/IbrahimKo95/blink"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

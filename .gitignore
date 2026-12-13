@@ -7,3 +7,4 @@ coverage/
 # Mails réels : ne jamais les committer (seuls les mails anonymisés de tests/fixtures/ le sont)
 *.eml
 !tests/fixtures/**/*.eml
+target/

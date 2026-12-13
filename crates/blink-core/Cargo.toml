@@ -1,0 +1,12 @@
+[package]
+name = "blink-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+html2text = "0.17.4"
+mail-parser = "1.0.5"
+regex = "1.13.2"
+unicode-normalization = "0.1.26"
