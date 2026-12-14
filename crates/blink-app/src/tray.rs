@@ -1,23 +1,34 @@
 //! Icône de la zone de notification : couleur selon l'état, infobulle, menu.
+//! Clic gauche : le panneau. Clic droit : le menu.
 
 use std::sync::Arc;
-use std::time::{Duration, SystemTime};
+use std::time::SystemTime;
 
 use blink_core::engine::{AccountState, Engine, Overall, Snapshot};
-use blink_core::icon;
 use blink_core::output::notify::notify_text;
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Wry};
 
-use crate::windows::Window;
-use crate::{AppState, open_window};
+use crate::windows::View;
+use crate::{AppState, show_panel};
 
 const TRAY_ID: &str = "blink";
-const ICON_SIZE: u32 = 64;
-/// Le clic gauche ne recopie qu'un code récent.
-const RECENT: Duration = Duration::from_secs(5 * 60);
+
+/// Pictogrammes monochromes générés par `tools/gen-icons` depuis le logo.
+macro_rules! tray_icons {
+    ($theme:literal) => {
+        [
+            include_bytes!(concat!("../icons/tray/", $theme, "-ok.png")).as_slice(),
+            include_bytes!(concat!("../icons/tray/", $theme, "-reconnecting.png")).as_slice(),
+            include_bytes!(concat!("../icons/tray/", $theme, "-error.png")).as_slice(),
+            include_bytes!(concat!("../icons/tray/", $theme, "-paused.png")).as_slice(),
+        ]
+    };
+}
+const ON_DARK: [&[u8]; 4] = tray_icons!("on-dark");
+const ON_LIGHT: [&[u8]; 4] = tray_icons!("on-light");
 
 pub fn install(app: &AppHandle, engine: &Arc<Engine>) -> tauri::Result<()> {
     let snapshot = engine.snapshot();
@@ -34,12 +45,15 @@ pub fn install(app: &AppHandle, engine: &Arc<Engine>) -> tauri::Result<()> {
                 ..
             } = event
             {
-                copy_last(tray.app_handle());
+                let app = tray.app_handle();
+                if let Some(state) = app.try_state::<AppState>() {
+                    state.panel.toggle(app);
+                }
             }
         })
         .build(app)?;
 
-    // Met à jour l'icône, l'infobulle, le menu et les fenêtres à chaque changement.
+    // Met à jour l'icône, l'infobulle, le menu et le panneau à chaque changement.
     let mut changes = engine.subscribe();
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
@@ -58,18 +72,52 @@ fn refresh(app: &AppHandle, tray: &TrayIcon, snapshot: &Snapshot) {
         let _ = tray.set_menu(Some(menu));
     }
     if let Some(state) = app.try_state::<AppState>() {
-        state.windows.state_changed();
+        state.panel.state_changed();
     }
 }
 
 fn icon_for(overall: Overall) -> Image<'static> {
-    let color = match overall {
-        Overall::Ok => icon::NORMAL,
-        Overall::Reconnecting => icon::RECONNECTING,
-        Overall::Error => icon::ERROR,
-        Overall::Paused => icon::PAUSED,
+    let set = if taskbar_is_light() {
+        &ON_LIGHT
+    } else {
+        &ON_DARK
     };
-    Image::new_owned(icon::draw(ICON_SIZE, color), ICON_SIZE, ICON_SIZE)
+    let index = match overall {
+        Overall::Ok => 0,
+        Overall::Reconnecting => 1,
+        Overall::Error => 2,
+        Overall::Paused => 3,
+    };
+    Image::from_bytes(set[index]).expect("pictogramme intégré")
+}
+
+/// Barre des tâches claire (Windows) : pictogramme foncé. Ailleurs, les barres
+/// sont presque toujours sombres.
+#[cfg(windows)]
+fn taskbar_is_light() -> bool {
+    use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_DWORD, RegGetValueW};
+    use windows_sys::core::w;
+
+    let mut value: u32 = 0;
+    let mut size = size_of::<u32>() as u32;
+    // SAFETY : chaînes constantes terminées par zéro, tampon de la taille annoncée.
+    let status = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            w!("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"),
+            w!("SystemUsesLightTheme"),
+            RRF_RT_REG_DWORD,
+            std::ptr::null_mut(),
+            (&raw mut value).cast(),
+            &mut size,
+        )
+    };
+    status == 0 && value == 1
+}
+
+#[cfg(not(windows))]
+fn taskbar_is_light() -> bool {
+    false
 }
 
 fn tooltip(snapshot: &Snapshot) -> String {
@@ -167,15 +215,15 @@ fn build_menu(app: &AppHandle, snapshot: &Snapshot) -> tauri::Result<Menu<Wry>> 
     )?)?;
     menu.append(&MenuItem::with_id(
         app,
-        "history",
-        "Derniers codes…",
+        "open",
+        "Ouvrir Blink",
         true,
         None::<&str>,
     )?)?;
     menu.append(&MenuItem::with_id(
         app,
         "settings",
-        "Paramètres…",
+        "Paramètres",
         true,
         None::<&str>,
     )?)?;
@@ -203,29 +251,10 @@ fn on_menu(app: &AppHandle, event: MenuEvent) {
         }
         "pause" => state.engine.pause(),
         "resume" => state.engine.resume(),
-        "history" => open_window(app, Window::History),
-        "settings" => open_window(app, Window::Settings),
+        "open" => show_panel(app, View::Home),
+        "settings" => show_panel(app, View::Settings),
         "quit" => app.exit(0),
         _ => {}
-    }
-}
-
-/// Clic gauche : recopie le dernier code s'il a moins de 5 minutes.
-fn copy_last(app: &AppHandle) {
-    let state = app.state::<AppState>();
-    let recent = state
-        .engine
-        .snapshot()
-        .history
-        .first()
-        .is_some_and(|last| last.received_at.elapsed().unwrap_or(Duration::MAX) < RECENT);
-    if recent && state.engine.copy_again(0) {
-        notify_text(
-            "Code recopié",
-            "Il sera effacé du presse-papiers comme d'habitude.",
-        );
-    } else {
-        open_window(app, Window::History);
     }
 }
 

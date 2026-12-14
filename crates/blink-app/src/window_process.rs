@@ -1,6 +1,6 @@
-//! Processus d'une fenêtre (`blink-app --window <nom>`) : affiche la page et
-//! relaie ses demandes au processus principal. S'arrête quand la fenêtre se
-//! ferme ou quand le processus principal disparaît.
+//! Processus du panneau (`blink-app --panel <vue>`) : affiche la page et relaie
+//! ses demandes au processus principal. S'arrête quand le panneau se ferme ou
+//! quand le processus principal disparaît.
 
 use std::collections::HashMap;
 use std::io::{BufRead, Stdout};
@@ -9,10 +9,19 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 
 use serde_json::Value;
-use tauri::{Emitter, State, WebviewUrl, WebviewWindowBuilder};
+use tauri::{
+    AppHandle, Emitter, LogicalSize, PhysicalPosition, State, WebviewUrl, WebviewWindow,
+    WebviewWindowBuilder,
+};
 use tokio::sync::oneshot;
 
-use crate::windows::{Message, Request, Window, send};
+use crate::windows::{Message, Request, View, send};
+
+const LABEL: &str = "panel";
+const WIDTH: f64 = 360.0;
+const HEIGHT: f64 = 540.0;
+/// Écart entre le panneau et les bords de l'écran (hors barre des tâches).
+const MARGIN: f64 = 12.0;
 
 type Pending = Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value, String>>>>>;
 
@@ -22,7 +31,7 @@ struct Bridge {
     out: Mutex<Stdout>,
 }
 
-/// Seule commande de la fenêtre : tout passe par le processus principal.
+/// Demande au processus principal (comptes, options, codes…).
 #[tauri::command]
 async fn call(
     command: String,
@@ -45,11 +54,13 @@ async fn call(
         .map_err(|_| "Blink ne répond plus.".to_owned())?
 }
 
-pub fn run(window: Window) {
-    let (title, page, size) = match window {
-        Window::Settings => ("Blink : paramètres", "settings.html", (520.0, 680.0)),
-        Window::History => ("Blink : derniers codes", "history.html", (440.0, 520.0)),
-    };
+/// Ferme le panneau (clic ailleurs, Échap).
+#[tauri::command]
+fn close_panel(app: AppHandle) {
+    app.exit(0);
+}
+
+pub fn run(view: View) {
     let pending: Pending = Arc::default();
 
     tauri::Builder::default()
@@ -58,16 +69,30 @@ pub fn run(window: Window) {
             pending: pending.clone(),
             out: Mutex::new(std::io::stdout()),
         })
-        .invoke_handler(tauri::generate_handler![call])
+        .invoke_handler(tauri::generate_handler![call, close_panel])
         .setup(move |app| {
-            let webview =
-                WebviewWindowBuilder::new(app, window.name(), WebviewUrl::App(page.into()))
-                    .title(title)
-                    .inner_size(size.0, size.1)
-                    .min_inner_size(380.0, 360.0)
-                    .center()
-                    .focused(true)
-                    .build()?;
+            // BLINK_PANEL_STAY=1 (développement) : le panneau ne se ferme pas
+            // quand il perd le focus, pour l'inspecter ou en faire des captures.
+            let stay = if std::env::var_os("BLINK_PANEL_STAY").is_some() {
+                "?stay"
+            } else {
+                ""
+            };
+            let url = WebviewUrl::App(format!("panel.html{stay}#{}", view.name()).into());
+            let panel = WebviewWindowBuilder::new(app, LABEL, url)
+                .title("Blink")
+                .inner_size(WIDTH, HEIGHT)
+                .resizable(false)
+                .maximizable(false)
+                .minimizable(false)
+                .decorations(false)
+                .shadow(true)
+                .skip_taskbar(true)
+                .visible(false)
+                .build()?;
+            place_near_tray(app.handle(), &panel);
+            panel.show()?;
+            panel.set_focus()?;
 
             let handle = app.handle().clone();
             thread::Builder::new()
@@ -84,19 +109,40 @@ pub fn run(window: Window) {
                             Ok(Message::StateChanged) => {
                                 let _ = handle.emit("state-changed", ());
                             }
-                            Ok(Message::Focus) => {
-                                let _ = webview.unminimize();
-                                let _ = webview.show();
-                                let _ = webview.set_focus();
+                            Ok(Message::Show { view }) => {
+                                let _ = handle.emit("navigate", view.name());
+                                let _ = panel.show();
+                                let _ = panel.set_focus();
                             }
                             Err(_) => {}
                         }
                     }
-                    // Le processus principal s'est arrêté : la fenêtre aussi.
+                    // Le processus principal s'est arrêté : le panneau aussi.
                     handle.exit(0);
                 })?;
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("fenêtre de Blink");
+        .expect("panneau de Blink");
+}
+
+/// Coin inférieur droit de l'écran où se trouve la souris, au-dessus de la
+/// barre des tâches. Sous Wayland, c'est le compositeur qui décide.
+fn place_near_tray(app: &AppHandle, panel: &WebviewWindow) {
+    let monitor = app
+        .cursor_position()
+        .ok()
+        .and_then(|cursor| app.monitor_from_point(cursor.x, cursor.y).ok().flatten())
+        .or_else(|| panel.primary_monitor().ok().flatten());
+    let Some(monitor) = monitor else { return };
+    let scale = monitor.scale_factor();
+    let area = monitor.work_area();
+    let size = LogicalSize::new(WIDTH, HEIGHT).to_physical::<i32>(scale);
+    let margin = (MARGIN * scale).round() as i32;
+    let x = area.position.x + area.size.width as i32 - size.width - margin;
+    let y = area.position.y + area.size.height as i32 - size.height - margin;
+    let _ = panel.set_position(PhysicalPosition::new(
+        x.max(area.position.x),
+        y.max(area.position.y),
+    ));
 }

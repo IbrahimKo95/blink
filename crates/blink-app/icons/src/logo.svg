@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Logo de Blink : un œil dont la pupille scintille. Source de toutes les icônes
+       (tools/gen-icons). -->
+  <defs>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="140" y1="40" x2="884" y2="984">
+      <stop offset="0" stop-color="#8B83FF"/>
+      <stop offset="0.55" stop-color="#5B4CF0"/>
+      <stop offset="1" stop-color="#3A27C9"/>
+    </linearGradient>
+    <radialGradient id="sheen" gradientUnits="userSpaceOnUse" cx="300" cy="90" r="820">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E4E1FF"/>
+    </linearGradient>
+    <filter id="lift" x="-25%" y="-40%" width="150%" height="190%">
+      <feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#160B5E" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+
+  <rect x="48" y="48" width="928" height="928" rx="216" fill="url(#bg)"/>
+  <rect x="48" y="48" width="928" height="928" rx="216" fill="url(#sheen)"/>
+  <rect x="49.5" y="49.5" width="925" height="925" rx="214.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="3"/>
+
+  <!-- Œil -->
+  <path filter="url(#lift)" fill="url(#lens)"
+        d="M188 512 C 316 290, 708 290, 836 512 C 708 734, 316 734, 188 512 Z"/>
+  <!-- Pupille : une étoile à quatre branches -->
+  <path fill="url(#bg)"
+        d="M512 380 C 521 466, 558 503, 644 512 C 558 521, 521 558, 512 644 C 503 558, 466 521, 380 512 C 466 503, 503 466, 512 380 Z"/>
+</svg>

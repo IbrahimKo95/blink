@@ -1,0 +1,9 @@
+[package]
+name = "gen-icons"
+description = "Génère les icônes de Blink depuis crates/blink-app/icons/src/logo.svg"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+resvg = { version = "0.51", default-features = false }

@@ -9,3 +9,4 @@ coverage/
 !tests/fixtures/**/*.eml
 target/
 crates/blink-app/gen/
+.claude/

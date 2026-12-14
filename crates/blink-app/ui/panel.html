@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blink</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="panel.js"></script>
+  </head>
+  <body>
+    <!-- Accueil : codes récents et comptes -->
+    <section class="view" data-view="home" hidden>
+      <header class="head">
+        <svg class="logo" viewBox="0 0 1024 1024" aria-hidden="true">
+          <defs>
+            <linearGradient id="logo-bg" gradientUnits="userSpaceOnUse" x1="140" y1="40" x2="884" y2="984">
+              <stop offset="0" stop-color="#8B83FF" />
+              <stop offset="0.55" stop-color="#5B4CF0" />
+              <stop offset="1" stop-color="#3A27C9" />
+            </linearGradient>
+          </defs>
+          <rect x="48" y="48" width="928" height="928" rx="216" fill="url(#logo-bg)" />
+          <path fill="#fff" d="M188 512 C 316 290, 708 290, 836 512 C 708 734, 316 734, 188 512 Z" />
+          <path fill="url(#logo-bg)" d="M512 380 C 521 466, 558 503, 644 512 C 558 521, 521 558, 512 644 C 503 558, 466 521, 380 512 C 466 503, 503 466, 512 380 Z" />
+        </svg>
+        <h1>Blink</h1>
+        <span class="status" id="home-status"></span>
+      </header>
+      <div class="body">
+        <h2 class="section">Codes récents</h2>
+        <ul class="list" id="codes"></ul>
+        <h2 class="section">Comptes</h2>
+        <ul class="list" id="accounts"></ul>
+      </div>
+      <footer class="foot">
+        <button type="button" class="text-btn" id="pause"></button>
+        <div class="end">
+          <button type="button" class="icon-btn" id="open-settings" title="Paramètres" aria-label="Paramètres"></button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Ajout d'un compte, ou nouveau mot de passe -->
+    <section class="view" data-view="add" hidden>
+      <header class="head with-back">
+        <button type="button" class="icon-btn back" aria-label="Retour"></button>
+        <h1 id="add-title">Ajouter un compte</h1>
+      </header>
+      <form class="body form" id="add-form" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="email">Adresse Gmail</label>
+          <input type="email" id="email" spellcheck="false" placeholder="nom@gmail.com" />
+        </div>
+        <div class="field">
+          <label for="password">Mot de passe d'application</label>
+          <input type="password" id="password" placeholder="abcd efgh ijkl mnop" />
+        </div>
+        <div class="hint">
+          <span>16 lettres, créées pour Blink dans ton compte Google. Ce n'est pas ton mot de passe Google.</span>
+          <button type="button" class="link" id="app-passwords">Créer un mot de passe d'application</button>
+        </div>
+        <p class="message" id="add-message" role="status"></p>
+        <button type="submit" hidden></button>
+      </form>
+      <footer class="foot">
+        <div class="end">
+          <button type="button" class="text-btn back">Annuler</button>
+          <button type="button" class="btn" id="add-submit">Ajouter</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Détail d'un compte -->
+    <section class="view" data-view="account" hidden>
+      <header class="head with-back">
+        <button type="button" class="icon-btn back" aria-label="Retour"></button>
+        <h1>Compte</h1>
+      </header>
+      <div class="body" id="account-body"></div>
+    </section>
+
+    <!-- Paramètres -->
+    <section class="view" data-view="settings" hidden>
+      <header class="head with-back">
+        <button type="button" class="icon-btn back" aria-label="Retour"></button>
+        <h1>Paramètres</h1>
+      </header>
+      <div class="body">
+        <label class="row">
+          <div class="main">
+            <div class="title">Copier le code automatiquement</div>
+            <div class="sub">Sinon, une notification seule</div>
+          </div>
+          <input type="checkbox" id="auto-copy" />
+        </label>
+        <div class="row compact">
+          <div class="main">
+            <div class="title">Vider le presse-papiers après</div>
+          </div>
+        </div>
+        <div class="segmented" id="clear-after" role="group" aria-label="Vider le presse-papiers après">
+          <button type="button" data-seconds="30">30 s</button>
+          <button type="button" data-seconds="60">1 min</button>
+          <button type="button" data-seconds="120">2 min</button>
+          <button type="button" data-seconds="300">5 min</button>
+          <button type="button" data-seconds="0">Jamais</button>
+        </div>
+        <div class="divider"></div>
+        <label class="row">
+          <div class="main">
+            <div class="title">Lancer à l'ouverture de session</div>
+            <div class="sub">Démarre discrètement, sans fenêtre</div>
+          </div>
+          <input type="checkbox" id="autostart" />
+        </label>
+        <p class="message" id="settings-message" role="status"></p>
+      </div>
+      <footer class="foot">
+        <span class="version" id="version"></span>
+        <div class="end">
+          <button type="button" class="text-btn" id="quit"></button>
+        </div>
+      </footer>
+    </section>
+  </body>
+</html>

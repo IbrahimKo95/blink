@@ -1,11 +1,11 @@
 [workspace]
 resolver = "3"
-members = ["crates/blink-core", "crates/blink-cli", "crates/blink-app"]
+members = ["crates/blink-core", "crates/blink-cli", "crates/blink-app", "tools/gen-icons"]
+default-members = ["crates/blink-core", "crates/blink-cli", "crates/blink-app"]
 
 [workspace.package]
 version = "0.2.0"
 edition = "2024"
-license = "MIT"
 repository = "https://github.com/IbrahimKo95/blink"
 
 [profile.release]

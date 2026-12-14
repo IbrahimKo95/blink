@@ -23,6 +23,7 @@ const APP_PASSWORDS_URL: &str = "https://myaccount.google.com/apppasswords";
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct UiState {
+    version: &'static str,
     accounts: Vec<UiAccount>,
     paused: bool,
     auto_copy: bool,
@@ -71,6 +72,11 @@ struct AutostartArgs {
 }
 
 #[derive(Deserialize)]
+struct PausedArgs {
+    paused: bool,
+}
+
+#[derive(Deserialize)]
 struct IndexArgs {
     index: usize,
 }
@@ -94,6 +100,20 @@ pub async fn handle(app: &AppHandle, command: &str, value: Value) -> Result<Valu
         "copy_history" => {
             let IndexArgs { index } = args(value)?;
             json(app.state::<AppState>().engine.copy_again(index))
+        }
+        "set_paused" => {
+            let PausedArgs { paused } = args(value)?;
+            let engine = &app.state::<AppState>().engine;
+            if paused {
+                engine.pause()
+            } else {
+                engine.resume()
+            }
+            json(())
+        }
+        "quit" => {
+            app.exit(0);
+            json(())
         }
         "open_app_passwords" => json(
             app.opener()
@@ -141,6 +161,7 @@ fn get_state(app: &AppHandle) -> Result<UiState, String> {
         })
         .collect();
     Ok(UiState {
+        version: env!("CARGO_PKG_VERSION"),
         accounts,
         paused: snapshot.paused,
         auto_copy: config.auto_copy,
