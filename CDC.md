@@ -17,7 +17,7 @@ performance : démarrage instantané, mémoire et processeur au plus bas.
 - Plusieurs comptes Gmail
 - Icône dans la zone de notification (Windows) et dans la barre Waybar
   (Hyprland, via StatusNotifierItem)
-- Fenêtre de paramètres : comptes et options
+- Panneau ouvert depuis l'icône : derniers codes, comptes, options
 - Historique des derniers codes, en mémoire uniquement
 - Ligne de commande
 - Windows (priorité) et Arch Linux (Hyprland, Wayland)
@@ -36,15 +36,21 @@ performance : démarrage instantané, mémoire et processeur au plus bas.
 - `tokio` (asynchrone), `async-imap` + `tokio-rustls` (IMAP TLS)
 - `mail-parser` (lecture des mails), `html2text` (HTML en texte)
 - `arboard` (presse-papiers, Wayland compris), `notify-rust` (notifications)
-- `keyring` (secrets)
-- Tauri 2 pour l'icône et la fenêtre : webview du système (WebView2,
-  WebKitGTK), créée seulement quand la fenêtre est ouverte et détruite à la
-  fermeture
-- Fenêtre en HTML/CSS/TypeScript sans framework
+- `keyring-core` + magasins natifs (secrets)
+- Tauri 2 pour l'icône et le panneau : webview du système (WebView2,
+  WebKitGTK). Le panneau tourne dans un processus à part
+  (`blink-app --panel <vue>`) qui relaie ses demandes au processus principal
+  par stdin/stdout et s'arrête à la fermeture : le navigateur intégré, qui
+  garde sinon ses processus tant que l'application tourne, ne reste jamais en
+  mémoire
+- Panneau en HTML/CSS/JavaScript sans framework ni étape de build, typé par
+  TypeScript via JSDoc (`// @ts-check`)
+- Icônes générées depuis un seul SVG (`icons/src/logo.svg`) par `tools/gen-icons`
+  (`resvg`)
 - Paquets : installateur Windows (NSIS), PKGBUILD pour Arch
 
 ### Objectifs de performance
-- Au repos, fenêtre fermée : moins de 30 Mo de mémoire, processeur à 0 %
+- Au repos, panneau fermé : moins de 30 Mo de mémoire, processeur à 0 %
 - Démarrage jusqu'à l'icône : moins de 1 s
 - Détection d'un code : moins de 5 ms par mail
 - Exécutable de l'application : moins de 15 Mo
@@ -87,37 +93,39 @@ performance : démarrage instantané, mémoire et processeur au plus bas.
 - Option `autoCopy: false` : notification seule
 - Sur Arch, vérifier la présence d'un démon de notifications et de Secret Service
 
-## 6. Icône et fenêtres
+## 6. Icône et panneau
 
 ### Icône
+Pictogramme monochrome (blanc sur une barre des tâches sombre, presque noir sur
+une claire), avec une pastille d'état :
 
 | État | Icône |
 |---|---|
-| Tous les comptes connectés | normale |
-| Au moins un compte en reconnexion | orange |
-| Au moins un compte en erreur (mot de passe refusé, trousseau illisible) | rouge |
-| Surveillance en pause | grisée |
+| Tous les comptes connectés | pictogramme seul |
+| Au moins un compte en reconnexion | pastille orange |
+| Au moins un compte en erreur (mot de passe refusé, trousseau illisible) | pastille rouge |
+| Surveillance en pause | pictogramme estompé |
 
 - Infobulle : état de chaque compte
-- Clic gauche : recopie le dernier code (s'il a moins de 5 minutes)
+- Clic gauche : ouvre ou ferme le panneau
 
-### Menu
+### Menu (clic droit)
 - Dernier code : expéditeur et heure, code masqué (`48••13`) ; clic : le recopier
 - État de chaque compte (connecté, reconnexion dans 30 s, erreur…)
 - Mettre en pause / Reprendre (coupe les connexions IMAP)
-- Historique…
-- Paramètres…
-- Quitter
+- Ouvrir Blink, Paramètres, Quitter
 
-### Paramètres
-- Comptes : liste avec leur état ; ajouter (adresse, mot de passe d'application
-  masqué, test de connexion avant l'enregistrement, lien vers la page Google) ;
-  remplacer le mot de passe ; supprimer avec confirmation
-- Options : copie automatique, délai d'effacement, lancement à l'ouverture de session
-
-### Historique
-- Les 10 derniers codes : code masqué, expéditeur, compte, heure, bouton pour recopier
-- En mémoire seulement, vidé à la fermeture
+### Panneau
+Fenêtre sans bordure de 360 × 540, posée près de la zone de notification, qui se
+ferme quand elle perd le focus ou avec Échap.
+- Accueil : état général, les 10 derniers codes (code masqué, expéditeur,
+  heure ; clic pour recopier), les comptes avec leur état, pause
+- Compte : état, remplacer le mot de passe, supprimer avec confirmation
+- Ajout : adresse, mot de passe d'application masqué, test de connexion avant
+  l'enregistrement, lien vers la page Google ; ouvert seul au premier lancement
+- Paramètres : copie automatique, délai d'effacement, lancement à l'ouverture
+  de session, version, quitter
+- L'historique reste en mémoire seulement, vidé à la fermeture
 
 ## 7. Sécurité
 
@@ -126,8 +134,9 @@ performance : démarrage instantané, mémoire et processeur au plus bas.
 - Aucun code, sujet, contenu de mail ou secret dans les logs
 - Aucun contenu de mail écrit sur le disque
 - Aucun appel réseau autre que vers les serveurs de mail
-- La fenêtre ne charge aucune ressource distante ; un mot de passe saisi part
-  directement au trousseau et n'est jamais renvoyé à la fenêtre
+- Le panneau ne charge aucune ressource distante ; un mot de passe saisi part
+  directement au trousseau et n'est jamais renvoyé au panneau ; les codes y
+  sont affichés masqués
 - Une seule instance de Blink à la fois
 - Les mails de test du dépôt sont anonymisés
 
@@ -149,8 +158,11 @@ crates/
       notify.rs
     engine.rs             supervision des comptes, états, pause, derniers codes
   blink-cli/              binaire `blink`
-  blink-app/              application Tauri : icône, menu, fenêtres
-    ui/                   HTML, CSS, TypeScript
+  blink-app/              application Tauri : icône, menu, panneau
+    ui/                   HTML, CSS, JavaScript (@ts-check)
+    icons/src/logo.svg    source de toutes les icônes
+tools/
+  gen-icons/              génère les PNG et l'ICO depuis le SVG
 tests/
   fixtures/               mails .eml anonymisés
 ```
@@ -169,7 +181,7 @@ même trousseau.
 5. Moteur : multi-comptes, reconnexion, veille, pause ; `blink start`
 6. Application : icône, états, menu, pause, quitter, instance unique
 7. Dernier code et historique
-8. Fenêtre de paramètres
+8. Panneau : comptes et options
 9. Lancement à l'ouverture de session, paquets Windows et Arch
 10. README : création d'un mot de passe d'application, installation, lancement au démarrage
 
